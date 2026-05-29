@@ -1,12 +1,18 @@
 # Latch — Project Specification
 
-AI Study Companion — Azure Cloud Native Version
+> **Canonical reference.** All product, design, architecture, and feature decisions for Latch live here. When in doubt, follow this document.
+
+**Make it stick.**
+
+---
+
+## Overview
 
 **Latch** is a modern AI-powered study companion mobile app for students preparing for exams, studying difficult chapters, or reviewing notes.
 
-The app should feel modern, intelligent, clean, motivating, and premium with smooth animations and excellent UX.
+The app should feel modern, intelligent, clean, motivating, and premium — with smooth animations and excellent UX.
 
-This project follows a cloud-native architecture using Microsoft Azure to learn real-world cloud engineering, scalable backend systems, AI integrations, and serverless computing — while preparing for **AZ-900**.
+This project follows a **cloud-native architecture** using **Microsoft Azure** to learn real-world cloud engineering, scalable backend systems, AI integrations, and serverless computing — while preparing for **AZ-900**.
 
 ---
 
@@ -48,134 +54,427 @@ Allow students to upload study material and receive:
 - Firebase Authentication initially
 - Azure AD B2C later
 
+**Notifications:**
+
+- Firebase Cloud Messaging initially
+
+**Deployment:**
+
+- Expo EAS Build (Android first)
+
+---
+
+## Build Phases
+
+1. **Foundation** — Expo app, auth, navigation, design system
+2. **Upload + Storage** — Blob Storage, file picker, user folders
+3. **OCR Pipeline** — Document Intelligence → extracted text
+4. **AI Engine** — Functions + OpenAI (summaries, flashcards, quizzes)
+5. **Tutor Chat** — streaming AI assistant
+6. **Flashcards & Quizzes** — Cosmos DB + interactive UI
+7. **Analytics & Dashboard** — progress, streaks, charts
+8. **Notifications, monetization, admin** — later phases
+
+See [AZURE_ROADMAP.md](./AZURE_ROADMAP.md) for the Azure learning plan mapped to each phase.
+
 ---
 
 ## Core Features
 
 ### 1. Authentication
 
-- Sign up, login, forgot password, Google Sign-In
-- Phase 1: Firebase Authentication
-- Phase 2: Azure AD B2C migration
+Implement:
+
+- Sign up
+- Login
+- Forgot password
+- Google Sign-In
+
+**Phase 1:** Firebase Authentication
+
+**Phase 2:** Azure AD B2C migration
+
+---
 
 ### 2. Dashboard
 
-- Welcome message, daily study streak, recently studied topics
-- Study progress, quick upload shortcuts, AI recommendations
-- Modern card-based layout, smooth transitions, mobile-first UX
+Dashboard should display:
+
+- Welcome message
+- Daily study streak
+- Recently studied topics
+- Study progress
+- Quick upload shortcuts
+- AI recommendations
+
+**Design:**
+
+- Card-based layout with generous whitespace
+- Smooth transitions
+- Mobile-first UX
+- Monochrome palette only (see Design System below)
+
+---
 
 ### 3. Upload Study Material
 
-- PDFs, images, screenshots, typed notes, camera scans
+Allow users to upload:
+
+- PDFs
+- Images
+- Screenshots
+- Typed notes
+- Camera scans
 - Voice recordings (future)
-- Azure Blob Storage — secure uploads, user-specific folders, progress indicators
+
+**Use:** Azure Blob Storage
+
+**Requirements:**
+
+- Secure uploads
+- Organized file containers
+- User-specific folders
+- Progress indicators
+
+---
 
 ### 4. OCR + Text Extraction
 
-- Azure AI Document Intelligence
-- Extract text from PDFs, screenshots, scanned notes, handwritten content
-- Output feeds directly into AI processing
+**Use:** Azure AI Document Intelligence
+
+Extract:
+
+- text from PDFs
+- screenshots
+- scanned notes
+- handwritten content
+
+The extracted text should automatically prepare for AI processing.
+
+---
 
 ### 5. AI Processing Engine
 
-- Azure OpenAI Service
-- Generate: explanations, summaries, bullet notes, key concepts, flashcards, exam questions, quizzes, revision guides
+**Use:** Azure OpenAI Service
+
+The AI system should generate:
+
+- simple explanations
+- chapter summaries
+- bullet-point notes
+- key concepts
+- flashcards
+- exam questions
+- quizzes
+- revision guides
+
+**Prompt examples:**
+
+- “Explain this simply.”
+- “Summarize this chapter.”
+- “Generate 10 quiz questions.”
+- “Turn this into flashcards.”
+
+---
 
 ### 6. AI Tutor Chat
 
-- Ask questions about uploaded material, request simpler explanations, examples, motivation
-- Azure OpenAI with streaming responses where possible
+Create an AI tutor assistant where users can:
+
+- ask questions about uploaded material
+- request simpler explanations
+- ask for examples
+- get study help
+- receive motivation
+
+**Example prompts:**
+
+- “Explain this like I’m 12.”
+- “Give me a real-world example.”
+- “Quiz me on this topic.”
+
+**Use:**
+
+- Azure OpenAI Service
+- Streaming responses where possible
+
+---
 
 ### 7. Flashcards System
 
-- Auto-generated interactive flashcards, flip animation, mark difficult, favorites, review mode
-- Stored in Cosmos DB
+Generate interactive flashcards automatically.
+
+**Features:**
+
+- Flip animation
+- Mark difficult cards
+- Save favorites
+- Review mode
+- AI-generated memory hints
+
+**Store flashcards in:** Cosmos DB
+
+---
 
 ### 8. Quiz Generator
 
-- Multiple choice, true/false, short-answer
-- Score tracking, retry incorrect, timed quizzes, AI explanations for wrong answers
+Generate:
+
+- multiple choice quizzes
+- true/false questions
+- short-answer questions
+
+**Features:**
+
+- score tracking
+- retry incorrect answers
+- timed quizzes
+- AI explanations for wrong answers
+
+---
 
 ### 9. Study Analytics
 
-- Sessions, duration, strongest/weakest subjects, quiz scores, streaks
-- Cosmos DB + progress charts and insights
+Track:
+
+- study sessions
+- study duration
+- strongest subjects
+- weakest subjects
+- quiz scores
+- streaks
+
+**Store analytics in:** Cosmos DB
+
+**Visualize:**
+
+- progress charts
+- performance insights
+- study consistency
+
+Charts and graphs use grayscale only — no colored data series.
+
+---
 
 ### 10. Notifications
 
-- Study reminders, streak reminders, exam countdowns
-- Firebase Cloud Messaging initially
+Implement:
+
+- study reminders
+- streak reminders
+- exam countdowns
+
+**Use:** Firebase Cloud Messaging initially
+
+---
 
 ### 11. Backend APIs
 
-- Azure Functions — AI, quiz/flashcard generation, OCR, analytics, secure API handling
-- Serverless, scalable, event-driven
+**Use:** Azure Functions
+
+Functions should handle:
+
+- AI requests
+- quiz generation
+- flashcard generation
+- OCR processing
+- analytics calculations
+- secure API handling
+
+**Architecture style:**
+
+- serverless
+- scalable
+- event-driven
+
+---
 
 ### 12. Monitoring & Logging
 
-- Azure Application Insights — API performance, AI token usage, errors, user activity
+**Use:** Azure Application Insights
 
-### 13. UI/UX Design Direction
+Track:
 
-**Style:** modern, minimal, premium, student-friendly
+- API performance
+- AI token usage
+- crashes
+- errors
+- user activity
+- backend logs
 
-**Inspiration:** Notion, Linear, ChatGPT (layout clarity — not color)
+---
 
-**Elements:** rounded cards, smooth animations, clean typography, generous whitespace
+### 13. Monetization
 
-**Color palette — monochrome only:**
+**Free Plan:**
 
-| Role | Value |
+- limited uploads
+- limited AI chats
+- limited quizzes
+
+**Premium Plan:**
+
+- unlimited uploads
+- unlimited AI tutor access
+- advanced analytics
+- PDF exports
+- voice explanations
+- custom study plans
+
+---
+
+### 14. Future Features
+
+Planned future features:
+
+- voice AI tutor
+- collaborative study groups
+- AI-generated study plans
+- handwriting recognition
+- offline mode
+- exam prediction system
+- gamification
+- leaderboard system
+
+---
+
+### 15. Admin Dashboard
+
+Create a simple admin panel to:
+
+- monitor users
+- monitor AI token usage
+- monitor storage usage
+- manage subscriptions
+- manage flagged content
+- monitor analytics
+
+Admin UI follows the same monochrome design system as the mobile app.
+
+---
+
+## Design System
+
+This is the permanent visual direction for Latch. **Do not deviate** unless this document is updated first.
+
+### Brand
+
+| Item | Value |
 |---|---|
-| Background | `#FFFFFF` / `#FAFAFA` |
-| Surface / cards | `#F5F5F5` or white + `#E5E5E5` border |
-| Primary text | `#0A0A0A` / `#171717` |
-| Secondary text | `#737373` / `#A3A3A3` |
-| Borders | `#E5E5E5` |
-| Primary button | Black fill, white text |
-| Secondary button | White fill, black border |
+| **Name** | Latch |
+| **Tagline** | Make it stick. |
+| **Personality** | Calm, focused, intelligent, premium |
+| **Audience** | Students who want clarity, not clutter |
 
-No purple, no gradients, no color accents. Dark mode (optional later) inverts the same system.
+### Style Principles
 
-### 14. Monetization
+- **Monochrome only** — no accent colors, no purple, no navy, no gradients, no glassmorphism
+- Hierarchy through **typography, spacing, and weight** — not color
+- **Generous whitespace** — let content breathe
+- **Rounded cards** with subtle `#E5E5E5` borders, not heavy shadows
+- **Smooth animations** — purposeful, never flashy (page transitions, card flips, subtle fades)
+- **Clean typography** — readable at a glance, strong heading/body contrast
+- **Mobile-first** — thumb-friendly targets, clear navigation
 
-**Free:** limited uploads, AI chats, quizzes
+### Inspiration
 
-**Premium:** unlimited uploads, AI tutor, advanced analytics, PDF exports, voice explanations, custom study plans
+Take layout clarity and calm from:
 
-### 15. Future Features
+- **Notion** — structured content, quiet UI
+- **Linear** — precision, spacing, premium feel
+- **ChatGPT** — conversational layout clarity (not color)
 
-Voice AI tutor, study groups, AI study plans, handwriting recognition, offline mode, exam prediction, gamification, leaderboards
+**Do not borrow from:** Duolingo-style bright gamification, purple/gradient SaaS themes, or dark-mode-first color apps.
 
-### 16. Admin Dashboard
+### Color Palette
 
-Monitor users, AI token usage, storage, subscriptions, flagged content, analytics
+| Role | Hex | Usage |
+|---|---|---|
+| Background (primary) | `#FFFFFF` | Main screens |
+| Background (secondary) | `#FAFAFA` | Subtle page variation, sections |
+| Surface / cards | `#FFFFFF` or `#F5F5F5` | Cards on `#FAFAFA` backgrounds |
+| Primary text | `#0A0A0A` | Headings, body, labels |
+| Text (emphasis) | `#171717` | Strong headings when needed |
+| Secondary text | `#737373` | Captions, metadata, hints |
+| Tertiary text | `#A3A3A3` | Placeholders, disabled labels |
+| Borders | `#E5E5E5` | Card edges, dividers, inputs |
+| Primary button | `#0A0A0A` fill, `#FFFFFF` text | Main CTAs |
+| Secondary button | `#FFFFFF` fill, `#0A0A0A` text, `#E5E5E5` border | Secondary actions |
+| Disabled | `#E5E5E5` fill, `#A3A3A3` text | Inactive controls |
 
-### 17. Cloud Engineering Learning Goals
+**Rules:**
+
+- No colored success/error states — use weight, icons, and copy instead (or neutral gray variants)
+- Charts and graphs: grayscale lines and fills only
+- Images and user uploads may contain color; the **UI chrome** does not
+
+### Dark Mode (optional, later)
+
+If added, invert the same system — do not introduce accent colors in dark mode either:
+
+- Background: `#0A0A0A` / `#171717`
+- Text: `#FAFAFA` primary, `#A3A3A3` secondary
+- Borders: `#262626`
+- Primary button: white fill, black text
+
+### Typography
+
+- Prefer system fonts or a single clean sans-serif (e.g. Inter-style)
+- Clear scale: large titles → section headers → body → captions
+- Use **weight** (regular / medium / semibold / bold) for hierarchy, not color
+
+### Components
+
+- **Cards:** white or `#F5F5F5` surface, 1px `#E5E5E5` border, moderate border radius
+- **Buttons:** black primary, outlined secondary — no gradient fills
+- **Inputs:** white background, `#E5E5E5` border, `#0A0A0A` text
+- **Navigation:** minimal tab bar or header — black active state, gray inactive
+- **Flashcards:** flip animation on neutral cards — no colored front/back
+
+---
+
+## Cloud Engineering Learning Goals
+
+This project should help learn:
 
 - Azure cloud architecture
-- Serverless computing
-- Cloud storage
+- serverless computing
+- cloud storage
 - AI integrations
-- Observability
-- Authentication systems
+- observability
+- authentication systems
 - API security
-- Scalable backend systems
-- Monitoring and logging
-- Cost optimization
+- scalable backend systems
+- monitoring and logging
+- cost optimization
 
-### 18. Deployment
+Each build phase maps to AZ-900 concepts. See [AZURE_ROADMAP.md](./AZURE_ROADMAP.md).
 
-- Frontend: Expo EAS Build (Android first)
-- Backend: Azure Functions
-- Storage: Azure Blob Storage
-- Database: Cosmos DB
-- Monitoring: Azure Application Insights
+---
+
+## Deployment
+
+| Layer | Target |
+|---|---|
+| Frontend | Expo EAS Build — Android first |
+| Backend | Azure Functions |
+| Storage | Azure Blob Storage |
+| Database | Cosmos DB |
+| Monitoring | Azure Application Insights |
 
 ---
 
 ## Important Notes
 
-Focus on: exceptional UX, simplicity, speed, responsiveness, scalability, clean architecture.
+Focus heavily on:
 
-Latch should feel calming, intelligent, modern, and motivating — while showcasing real-world Azure cloud engineering skills.
+- exceptional UX
+- simplicity
+- speed
+- responsiveness
+- scalability
+- clean architecture
+
+**Latch** should feel calming, intelligent, modern, and motivating for students — while showcasing real-world cloud engineering skills using Microsoft Azure.
+
+When building any screen, feature, or component: **check this document first.**

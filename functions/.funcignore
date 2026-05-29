@@ -1,0 +1,9 @@
+.git*
+.vscode
+local.settings.json
+README.md
+test
+.env
+.nyc_output
+coverage
+node_modules/azure-functions-core-tools/**

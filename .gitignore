@@ -30,6 +30,7 @@ local.settings.json
 
 # Azure
 .azure/
+functions/local.settings.json
 
 # Logs
 npm-debug.log*
