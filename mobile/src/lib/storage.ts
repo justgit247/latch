@@ -10,6 +10,37 @@ export function isUploadConfigured(): boolean {
   return Boolean(process.env.EXPO_PUBLIC_AZURE_UPLOAD_URL);
 }
 
+export function isExtractConfigured(): boolean {
+  return Boolean(process.env.EXPO_PUBLIC_AZURE_EXTRACT_URL);
+}
+
+export async function extractTextFromBlob(
+  userId: string,
+  blobPath: string
+): Promise<{ text: string; pageCount: number; charCount: number }> {
+  const endpoint = process.env.EXPO_PUBLIC_AZURE_EXTRACT_URL;
+
+  if (!endpoint) {
+    throw new Error(
+      "Extract URL is not configured. Add EXPO_PUBLIC_AZURE_EXTRACT_URL to mobile/.env."
+    );
+  }
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, blobPath }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data?.error ?? "Could not extract text from document.");
+  }
+
+  return data as { text: string; pageCount: number; charCount: number };
+}
+
 export async function requestUploadUrl(
   userId: string,
   fileName: string,

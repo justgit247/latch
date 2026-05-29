@@ -8,6 +8,8 @@ import { Screen } from "@/components/Screen";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/context/AuthContext";
 import {
+  extractTextFromBlob,
+  isExtractConfigured,
   isUploadConfigured,
   requestUploadUrl,
   uploadFileToBlob,
@@ -25,13 +27,16 @@ export default function UploadScreen() {
   const [file, setFile] = useState<PickedFile | null>(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [extractedText, setExtractedText] = useState("");
   const [uploading, setUploading] = useState(false);
 
   const configured = isUploadConfigured();
+  const extractReady = isExtractConfigured();
 
   async function handlePickFile() {
     setError("");
     setStatus("");
+    setExtractedText("");
 
     const result = await DocumentPicker.getDocumentAsync({
       type: ["application/pdf", "image/*"],
@@ -66,6 +71,7 @@ export default function UploadScreen() {
 
     setUploading(true);
     setError("");
+    setExtractedText("");
     setStatus("Requesting secure upload link...");
 
     try {
@@ -76,13 +82,27 @@ export default function UploadScreen() {
       );
 
       setStatus("Uploading to Azure Blob Storage...");
-      const result = await uploadFileToBlob(file.uri, uploadUrl, file.mimeType);
+      await uploadFileToBlob(file.uri, uploadUrl, file.mimeType);
 
-      if (result.status < 200 || result.status >= 300) {
-        throw new Error(`Upload failed with status ${result.status}.`);
+      setStatus(`Uploaded.\n${blobPath}`);
+
+      if (!extractReady) {
+        setStatus(
+          `Uploaded successfully.\n${blobPath}\n\nAdd EXPO_PUBLIC_AZURE_EXTRACT_URL for OCR (Phase 3).`
+        );
+        return;
       }
 
-      setStatus(`Uploaded successfully.\n${blobPath}`);
+      setStatus("Reading document with Azure Document Intelligence...");
+      const { text, pageCount, charCount } = await extractTextFromBlob(
+        user.uid,
+        blobPath
+      );
+
+      setExtractedText(text);
+      setStatus(
+        `Done — ${pageCount} page(s), ${charCount.toLocaleString()} characters extracted.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
       setStatus("");
@@ -97,7 +117,8 @@ export default function UploadScreen() {
         <View className="gap-2">
           <Text variant="subtitle">Upload material</Text>
           <Text variant="caption">
-            PDFs and images are stored in your private Azure folder.
+            PDFs and images go to Blob Storage, then Document Intelligence
+            extracts the text.
           </Text>
         </View>
 
@@ -105,9 +126,7 @@ export default function UploadScreen() {
           <Card>
             <Text variant="label">Azure not connected yet</Text>
             <Text variant="caption" className="mt-2">
-              Create Blob Storage + deploy the function, then add
-              EXPO_PUBLIC_AZURE_UPLOAD_URL to mobile/.env. See
-              docs/PHASE2_BLOB_STORAGE.md.
+              See docs/PHASE2_BLOB_STORAGE.md.
             </Text>
           </Card>
         ) : null}
@@ -131,6 +150,16 @@ export default function UploadScreen() {
           )}
         </Card>
 
+        {extractedText ? (
+          <Card muted>
+            <Text variant="label">Extracted text preview</Text>
+            <Text variant="caption" className="mt-2">
+              {extractedText.slice(0, 1200)}
+              {extractedText.length > 1200 ? "..." : ""}
+            </Text>
+          </Card>
+        ) : null}
+
         {error ? (
           <Text className="text-sm text-foreground-secondary">{error}</Text>
         ) : null}
@@ -145,7 +174,7 @@ export default function UploadScreen() {
         <View className="gap-3">
           <Button title="Choose file" variant="secondary" onPress={handlePickFile} />
           <Button
-            title="Upload to Azure"
+            title="Upload & extract text"
             onPress={handleUpload}
             disabled={!file || uploading}
             loading={uploading}

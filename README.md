@@ -53,6 +53,7 @@ Inspired by Notion and Linear — calm, focused, premium.
 - [**Project spec (canonical reference)**](./docs/PROJECT_SPEC.md) — product, features, design system, architecture
 - [Azure learning roadmap (AZ-900)](./docs/AZURE_ROADMAP.md)
 - [Phase 2 — Blob Storage setup](./docs/PHASE2_BLOB_STORAGE.md)
+- [Phase 3 — Document Intelligence (OCR)](./docs/PHASE3_DOCUMENT_INTELLIGENCE.md)
 
 ---
 
